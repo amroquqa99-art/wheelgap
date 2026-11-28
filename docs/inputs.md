@@ -348,6 +348,8 @@ on the index goes by the index's per-file `Requires-Python` instead.
 
 **Skipped:** `git`, `hg`, `svn`, `bzr`, `path`, `url` and `file` packages.
 
+A lock version before 4.5 made without the cross-platform strategy records files for a single machine but does not identify it. wheelgap reports unknown coverage on each target.
+
 **Lock targets:** a lock made with `pdm lock --platform`, `--python` or `--implementation` records them as
 `[[metadata.targets]]` (a plain `pdm lock` records the project's `requires-python` there), keeps only the packages and
 wheels those targets need, and `pdm install` fails anywhere else ("No compatible lock target found"). wheelgap

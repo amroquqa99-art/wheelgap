@@ -225,6 +225,7 @@ class Source:
     # takes ("No compatible lock target found"), and a lock made for a platform keeps only that platform's packages
     # and wheels (see check.pdm_target_value).
     pdm_targets: list[dict] = field(default_factory=list)
+    pdm_target_note: str | None = None
     # Scripts and pyproject.toml: uv's exclude-newer (#521). A file uploaded at or after the cutoff isn't installed;
     # exclude-newer-package gives the packages it names their own cutoff, or none (uv's `false`: None here).
     exclude_newer: datetime | None = None
@@ -1884,9 +1885,21 @@ def parse_pdm_lock(path: Path) -> Source:
                 f"{path.name}: a `metadata.targets` entry needs strings for requires_python, platform and "
                 "implementation, and a boolean gil_disabled"
             )
+    # Old PDM versions defaulted to cross-platform when neither strategy nor its legacy flag was recorded.
+    lock_version = metadata.get("lock_version")
+    single_platform = metadata.get("cross_platform") is False or (
+        isinstance(strategy, list) and "cross_platform" not in strategy
+    )
+    target_note = None
+    if not targets and isinstance(lock_version, str) and re.fullmatch(r"\d+(?:\.\d+){1,2}", lock_version):
+        if _version_tuple(lock_version)[:2] < (4, 5) and single_platform:
+            target_note = (
+                f"{path.name} was locked for a single machine and does not record which one; target coverage is unknown"
+            )
     return Source(
         path.name,
         pkgs,
+        pdm_target_note=target_note,
         pdm_targets=targets,
         pdm_groups=[groups[(pkg.key, pkg.version)] for pkg in pkgs],
         pdm_locked_groups=(
