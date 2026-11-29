@@ -6597,7 +6597,8 @@ LOCKED_PYTHON_FILES = {
     "pdm.lock": (
         "[[package]]",
         "requires_python",
-        'files = [{file = "purewheel-3.1-py3-none-any.whl"}]\n\n[metadata]\nstrategy = ["inherit_metadata"]',
+        'files = [{file = "purewheel-3.1-py3-none-any.whl"}]\n\n[metadata]\n'
+        'strategy = ["cross_platform", "inherit_metadata"]',
     ),
     "pylock.toml": ("[[packages]]", "requires-python", 'wheels = [{name = "purewheel-3.1-py3-none-any.whl"}]'),
 }
