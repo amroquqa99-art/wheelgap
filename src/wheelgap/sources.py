@@ -1885,17 +1885,17 @@ def parse_pdm_lock(path: Path) -> Source:
                 f"{path.name}: a `metadata.targets` entry needs strings for requires_python, platform and "
                 "implementation, and a boolean gil_disabled"
             )
-    # Old PDM versions defaulted to cross-platform when neither strategy nor its legacy flag was recorded.
-    lock_version = metadata.get("lock_version")
+    # A lock with no [[metadata.targets]] is judged by its strategy alone, whatever its lock version, as PDM's own
+    # reader does (models/repositories/lock.py): no strategy recorded means cross-platform, and the legacy
+    # `cross_platform = false` or a strategy without "cross_platform" means files for one machine, unnamed.
     single_platform = metadata.get("cross_platform") is False or (
         isinstance(strategy, list) and "cross_platform" not in strategy
     )
     target_note = None
-    if not targets and isinstance(lock_version, str) and re.fullmatch(r"\d+(?:\.\d+){1,2}", lock_version):
-        if _version_tuple(lock_version)[:2] < (4, 5) and single_platform:
-            target_note = (
-                f"{path.name} was locked for a single machine and does not record which one; target coverage is unknown"
-            )
+    if not targets and single_platform:
+        target_note = (
+            f"{path.name} was locked for a single machine and does not record which one; target coverage is unknown"
+        )
     return Source(
         path.name,
         pkgs,
